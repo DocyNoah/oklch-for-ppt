@@ -67,20 +67,14 @@ export default function PaletteDetail() {
 			<div className="page-header">
 				<h2>
 					{palette.nameKo}{" "}
-					<span
-						style={{
-							fontWeight: 400,
-							fontSize: 20,
-							color: "var(--text-muted)",
-						}}
-					>
+					<span className="section-title-en">
 						{palette.name}
 					</span>
 				</h2>
 				<p>{palette.description}</p>
 			</div>
 
-			<div style={{ marginBottom: 24, display: "flex", gap: 8 }}>
+			<div className="detail-actions">
 				<button type="button" className="btn btn-primary" onClick={copyAllAsCSS}>
 					Copy CSS Variables
 				</button>
@@ -106,7 +100,7 @@ export default function PaletteDetail() {
 								<div className="shade-name">{shade.name}</div>
 								<div className="color-value">{hex}</div>
 								<div className="color-value">{oklchToCss(shade.color)}</div>
-								<div style={{ marginTop: 4, display: "flex", gap: 4 }}>
+								<div className="contrast-badges-row">
 									<span
 										className={`contrast-badge ${contrast.whiteLevel.toLowerCase()}`}
 									>

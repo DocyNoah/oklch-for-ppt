@@ -25,7 +25,7 @@ export default function Home() {
 						<div key={theme.id} className="card theme-card">
 							<h3>
 								{theme.nameKo}{" "}
-								<span style={{ fontWeight: 400, color: "var(--text-muted)" }}>
+								<span className="section-title-en">
 									{theme.name}
 								</span>
 							</h3>
@@ -63,13 +63,7 @@ export default function Home() {
 				<div key={cat.name} className="section">
 					<h3 className="section-title">
 						{cat.nameKo}{" "}
-						<span
-							style={{
-								fontWeight: 400,
-								fontSize: 14,
-								color: "var(--text-muted)",
-							}}
-						>
+						<span className="section-title-en">
 							{cat.name}
 						</span>
 					</h3>

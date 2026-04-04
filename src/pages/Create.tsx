@@ -55,18 +55,11 @@ export default function Create() {
 						</div>
 						<input
 							type="range"
-							className="slider-input"
+							className="slider-input slider-input-hue"
 							min="0"
 							max="360"
 							value={hue}
 							onChange={(e) => setHue(Number(e.target.value))}
-							style={{
-								background: `linear-gradient(to right,
-									oklch(65% 0.15 0), oklch(65% 0.15 60), oklch(65% 0.15 120),
-									oklch(65% 0.15 180), oklch(65% 0.15 240), oklch(65% 0.15 300), oklch(65% 0.15 360))`,
-								borderRadius: 4,
-								height: 8,
-							}}
 						/>
 					</div>
 
@@ -104,27 +97,24 @@ export default function Create() {
 
 				<div className="card create-control-group">
 					<div
+						className="create-preview-block"
 						style={{
-							width: "100%",
-							height: 120,
-							borderRadius: "var(--radius)",
 							background: oklchToCss({ l: 0.5, c: maxChroma * 0.8, h: hue }),
-							marginBottom: 16,
 						}}
 					/>
-					<div style={{ fontSize: 13, color: "var(--text-muted)" }}>
+					<div className="create-preview-info">
 						<p>
 							<strong>Hue {hue}&deg;</strong> &middot; Chroma {maxChroma.toFixed(2)}{" "}
 							&middot; {steps} steps
 						</p>
-						<p style={{ marginTop: 4 }}>
+						<p className="create-preview-hint">
 							Click any shade below to copy its HEX code
 						</p>
 					</div>
 				</div>
 			</div>
 
-			<div style={{ marginBottom: 24 }}>
+			<div className="create-actions">
 				<button type="button" className="btn btn-primary" onClick={copyAllAsCSS}>
 					Copy All as CSS Variables
 				</button>

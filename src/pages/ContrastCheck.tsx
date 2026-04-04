@@ -40,23 +40,17 @@ export default function ContrastCheck() {
 				<p>Check WCAG 2.x contrast ratios between two colors</p>
 			</div>
 
-			<div className="grid-2" style={{ marginBottom: 32 }}>
+			<div className="contrast-input-grid">
 				<div className="card converter-panel">
 					<div className="converter-label">Foreground (Text)</div>
-					<div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+					<div className="contrast-color-row">
 						<input
 							type="color"
+							className="contrast-color-picker"
 							value={fgHex}
 							onChange={(e) => {
 								setFgHex(e.target.value);
 								setFgText(e.target.value);
-							}}
-							style={{
-								width: 40,
-								height: 40,
-								border: "none",
-								borderRadius: "var(--radius-sm)",
-								cursor: "pointer",
 							}}
 						/>
 						<input
@@ -67,15 +61,11 @@ export default function ContrastCheck() {
 						/>
 					</div>
 					{fgOklch && (
-						<div
-							className="converter-values"
-							style={{ marginTop: 12 }}
-						>
+						<div className="converter-values">
 							<div className="converter-value-row">
 								<span className="label">OKLCH</span>
 								<span
-									className="value"
-									style={{ cursor: "pointer" }}
+									className="value clickable"
 									onClick={() => {
 										navigator.clipboard.writeText(oklchToCss(fgOklch)).catch(() => toast("Failed to copy"));
 									}}
@@ -87,22 +77,32 @@ export default function ContrastCheck() {
 					)}
 				</div>
 
+				{/* Swap button between panels */}
+				<div className="contrast-swap">
+					<button
+						type="button"
+						className="btn"
+						onClick={() => {
+							setFgHex(bgHex);
+							setBgHex(fgHex);
+							setFgText(bgHex);
+							setBgText(fgHex);
+						}}
+					>
+						&#8646;
+					</button>
+				</div>
+
 				<div className="card converter-panel">
 					<div className="converter-label">Background</div>
-					<div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+					<div className="contrast-color-row">
 						<input
 							type="color"
+							className="contrast-color-picker"
 							value={bgHex}
 							onChange={(e) => {
 								setBgHex(e.target.value);
 								setBgText(e.target.value);
-							}}
-							style={{
-								width: 40,
-								height: 40,
-								border: "none",
-								borderRadius: "var(--radius-sm)",
-								cursor: "pointer",
 							}}
 						/>
 						<input
@@ -113,15 +113,11 @@ export default function ContrastCheck() {
 						/>
 					</div>
 					{bgOklch && (
-						<div
-							className="converter-values"
-							style={{ marginTop: 12 }}
-						>
+						<div className="converter-values">
 							<div className="converter-value-row">
 								<span className="label">OKLCH</span>
 								<span
-									className="value"
-									style={{ cursor: "pointer" }}
+									className="value clickable"
 									onClick={() => {
 										navigator.clipboard.writeText(oklchToCss(bgOklch)).catch(() => toast("Failed to copy"));
 									}}
@@ -136,87 +132,48 @@ export default function ContrastCheck() {
 
 			{/* Preview */}
 			{ratio !== null && (
-				<div className="card" style={{ padding: 32, marginBottom: 32 }}>
+				<div className="card contrast-preview">
 					<div
-						style={{
-							background: bgHex,
-							borderRadius: "var(--radius)",
-							padding: 32,
-							marginBottom: 24,
-							border: "1px solid var(--border)",
-						}}
+						className="contrast-preview-box"
+						style={{ background: bgHex }}
 					>
-						<p
-							style={{
-								color: fgHex,
-								fontSize: 28,
-								fontWeight: 700,
-								marginBottom: 8,
-							}}
-						>
+						<p className="contrast-preview-title" style={{ color: fgHex }}>
 							Presentation Title
 						</p>
-						<p style={{ color: fgHex, fontSize: 16 }}>
+						<p className="contrast-preview-body" style={{ color: fgHex }}>
 							This is how your text will look on this background in
 							PowerPoint. Check the contrast ratio below.
 						</p>
 					</div>
 
-					<div
-						style={{
-							display: "flex",
-							gap: 32,
-							alignItems: "center",
-							flexWrap: "wrap",
-						}}
-					>
+					<div className="contrast-results">
 						<div>
-							<div
-								style={{
-									fontSize: 48,
-									fontWeight: 700,
-									fontFamily: "var(--font-mono)",
-								}}
-							>
+							<div className="contrast-ratio-display">
 								{ratio.toFixed(2)}:1
 							</div>
-							<div
-								style={{
-									fontSize: 13,
-									color: "var(--text-muted)",
-									marginTop: 4,
-								}}
-							>
+							<div className="contrast-ratio-label">
 								Contrast Ratio
 							</div>
 						</div>
 
-						<div
-							style={{
-								display: "flex",
-								flexDirection: "column",
-								gap: 8,
-							}}
-						>
-							<div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+						<div className="contrast-levels">
+							<div className="contrast-level-row">
 								<span
-									className={`contrast-badge ${levelAAA ? "aaa" : levelAA ? "aa" : "fail"}`}
-									style={{ fontSize: 12, padding: "4px 10px" }}
+									className={`contrast-badge contrast-badge-lg ${levelAAA ? "aaa" : levelAA ? "aa" : "fail"}`}
 								>
 									{levelAAA ? "AAA" : levelAA ? "AA" : "FAIL"}
 								</span>
-								<span style={{ fontSize: 13 }}>
+								<span className="contrast-level-text">
 									Normal text (4.5:1 required)
 								</span>
 							</div>
-							<div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+							<div className="contrast-level-row">
 								<span
-									className={`contrast-badge ${levelAAA ? "aaa" : levelAALarge ? "aa" : "fail"}`}
-									style={{ fontSize: 12, padding: "4px 10px" }}
+									className={`contrast-badge contrast-badge-lg ${levelAAA ? "aaa" : levelAALarge ? "aa" : "fail"}`}
 								>
 									{levelAAA ? "AAA" : levelAALarge ? "AA" : "FAIL"}
 								</span>
-								<span style={{ fontSize: 13 }}>
+								<span className="contrast-level-text">
 									Large text / UI (3:1 required)
 								</span>
 							</div>
@@ -224,22 +181,6 @@ export default function ContrastCheck() {
 					</div>
 				</div>
 			)}
-
-			{/* Swap button */}
-			<div style={{ textAlign: "center" }}>
-				<button
-					type="button"
-					className="btn"
-					onClick={() => {
-						setFgHex(bgHex);
-						setBgHex(fgHex);
-						setFgText(bgHex);
-						setBgText(fgHex);
-					}}
-				>
-					Swap Colors
-				</button>
-			</div>
 		</>
 	);
 }

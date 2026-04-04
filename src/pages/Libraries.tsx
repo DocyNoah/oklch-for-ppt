@@ -261,7 +261,6 @@ function LibraryView({ palette }: { palette: LibraryPalette }) {
 	const hue = palette.hues[selectedHue];
 	const colors = hue.colors.map(hexToOklchSafe);
 	const chartH = 140;
-	const overviewChartW = Math.min(chartWidth, 400);
 
 	function copyHex(hex: string) {
 		navigator.clipboard.writeText(hex).then(
@@ -350,7 +349,7 @@ function LibraryView({ palette }: { palette: LibraryPalette }) {
 								palette={palette}
 								axis={axis}
 								selectedHue={selectedHue}
-								width={overviewChartW}
+								width={Math.max(200, chartWidth - 60)}
 								height={chartH}
 							/>
 						</div>

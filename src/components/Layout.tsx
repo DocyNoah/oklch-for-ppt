@@ -75,7 +75,9 @@ export default function Layout() {
 				</nav>
 			</aside>
 			<main className="main">
-				<Outlet />
+				<div className="page-content">
+					<Outlet />
+				</div>
 			</main>
 		</div>
 	);

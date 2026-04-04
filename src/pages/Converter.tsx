@@ -51,7 +51,7 @@ export default function Converter() {
 						placeholder="#000000"
 					/>
 					{!hexValid && hexInput.length > 0 && (
-						<div style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 4 }}>
+						<div className="converter-error">
 							유효하지 않은 HEX 코드
 						</div>
 					)}
@@ -108,7 +108,7 @@ export default function Converter() {
 				{/* OKLCH Panel */}
 				<div className="card converter-panel">
 					<div className="converter-label">OKLCH</div>
-					<div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+					<div className="converter-sliders">
 						<div>
 							<div className="slider-label">
 								<span className="name">Lightness</span>
@@ -152,7 +152,7 @@ export default function Converter() {
 							</div>
 							<input
 								type="range"
-								className="slider-input"
+								className="slider-input slider-input-hue"
 								min="0"
 								max="360"
 								step="1"
@@ -160,13 +160,6 @@ export default function Converter() {
 								onChange={(e) =>
 									handleOklchChange("h", Number(e.target.value))
 								}
-								style={{
-									background: `linear-gradient(to right,
-										oklch(65% 0.15 0), oklch(65% 0.15 60), oklch(65% 0.15 120),
-										oklch(65% 0.15 180), oklch(65% 0.15 240), oklch(65% 0.15 300), oklch(65% 0.15 360))`,
-									borderRadius: 4,
-									height: 8,
-								}}
 							/>
 						</div>
 					</div>
