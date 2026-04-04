@@ -183,9 +183,12 @@ button {
 
 .main {
 	flex: 1;
-	padding: 32px 40px;
-	max-width: 1200px;
+	padding: 32px 48px;
 	min-width: 0;
+	max-width: 1100px;
+	margin-left: auto;
+	margin-right: auto;
+	width: 100%;
 }
 
 /* Page header */
@@ -194,15 +197,15 @@ button {
 }
 
 .page-header h2 {
-	font-size: 28px;
+	font-size: 32px;
 	font-weight: 700;
 	letter-spacing: -0.02em;
 }
 
 .page-header p {
 	color: var(--text-secondary);
-	margin-top: 4px;
-	font-size: 15px;
+	margin-top: 6px;
+	font-size: 16px;
 }
 
 /* Cards */
@@ -261,7 +264,7 @@ button {
 }
 
 .section-title {
-	font-size: 18px;
+	font-size: 20px;
 	font-weight: 600;
 	margin-bottom: 4px;
 }
@@ -285,7 +288,7 @@ button {
 }
 
 .palette-card-header h3 {
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 600;
 }
 
@@ -353,10 +356,11 @@ button {
 }
 
 .theme-color-info {
-	font-size: 12px;
+	font-size: 13px;
 }
 
 .theme-color-info .role {
+	font-size: 14px;
 	font-weight: 500;
 	color: var(--text);
 }
@@ -364,7 +368,7 @@ button {
 .theme-color-info .hex {
 	font-family: var(--font-mono);
 	color: var(--text-muted);
-	font-size: 11px;
+	font-size: 12px;
 }
 
 /* Grid layouts */
