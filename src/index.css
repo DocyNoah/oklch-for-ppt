@@ -600,6 +600,235 @@ button {
 	color: var(--text);
 }
 
+/* Library selector */
+.library-selector {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 24px;
+}
+
+.library-selector-btn {
+	padding: 6px 14px;
+	border-radius: var(--radius-sm);
+	font-size: 13px;
+	font-weight: 500;
+	border: 1px solid var(--border);
+	background: var(--bg-card);
+	color: var(--text-secondary);
+	transition: all 0.15s;
+}
+
+.library-selector-btn:hover {
+	border-color: var(--border-hover);
+	color: var(--text);
+}
+
+.library-selector-btn.active {
+	background: var(--accent);
+	color: white;
+	border-color: var(--accent);
+}
+
+/* Library swatch grid */
+.library-grid-wrapper {
+	overflow-x: auto;
+	margin-bottom: 32px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.library-swatch-grid {
+	display: grid;
+	grid-template-columns: 90px repeat(var(--tone-count), minmax(40px, 1fr));
+	min-width: fit-content;
+}
+
+.library-grid-corner {
+	padding: 6px 8px;
+	background: var(--bg-card);
+	position: sticky;
+	left: 0;
+	z-index: 2;
+	border-bottom: 1px solid var(--border);
+}
+
+.library-grid-tone {
+	padding: 6px 4px;
+	font-size: 11px;
+	font-family: var(--font-mono);
+	color: var(--text-muted);
+	text-align: center;
+	background: var(--bg-card);
+	border-bottom: 1px solid var(--border);
+}
+
+.library-grid-hue {
+	padding: 6px 8px;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text-secondary);
+	background: var(--bg-card);
+	cursor: pointer;
+	position: sticky;
+	left: 0;
+	z-index: 2;
+	transition: all 0.15s;
+	display: flex;
+	align-items: center;
+	border-bottom: 1px solid oklch(0% 0 0 / 0.04);
+}
+
+.library-grid-hue:hover {
+	color: var(--text);
+	background: var(--bg-hover);
+}
+
+.library-grid-hue.selected {
+	color: var(--accent);
+	font-weight: 600;
+	background: var(--accent-subtle);
+}
+
+.library-grid-cell {
+	height: 36px;
+	cursor: pointer;
+	position: relative;
+	transition: transform 0.1s;
+	border-bottom: 1px solid oklch(0% 0 0 / 0.04);
+}
+
+.library-grid-cell:hover {
+	transform: scale(1.15);
+	z-index: 3;
+	box-shadow: var(--shadow-lg);
+	border-radius: 3px;
+}
+
+.library-grid-cell.selected-row {
+	height: 44px;
+}
+
+.library-cell-label {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 9px;
+	font-family: var(--font-mono);
+	opacity: 0;
+	transition: opacity 0.15s;
+	pointer-events: none;
+}
+
+.library-grid-cell:hover .library-cell-label {
+	opacity: 1;
+}
+
+/* Library charts */
+.library-charts {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 24px;
+	margin-bottom: 32px;
+}
+
+.library-charts-col {
+	min-width: 0;
+}
+
+.library-chart-title {
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 12px;
+}
+
+.library-chart-hue-name {
+	color: var(--accent);
+}
+
+.library-chart-box {
+	background: var(--bg-card);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 8px;
+	margin-bottom: 8px;
+	overflow: hidden;
+}
+
+.library-chart-axis-label {
+	font-size: 11px;
+	font-weight: 500;
+	color: var(--text-muted);
+	margin-bottom: 4px;
+	padding-left: 4px;
+}
+
+.library-chart-box canvas {
+	max-width: 100%;
+	height: auto !important;
+}
+
+/* Library detail table */
+.library-detail {
+	margin-bottom: 32px;
+}
+
+.library-detail h4 {
+	font-size: 15px;
+	font-weight: 600;
+	margin-bottom: 12px;
+}
+
+.library-detail-table-wrapper {
+	overflow-x: auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.library-detail-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+
+.library-detail-table th {
+	text-align: left;
+	padding: 8px 12px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--text-muted);
+	background: var(--bg-card);
+	border-bottom: 1px solid var(--border);
+}
+
+.library-detail-table td {
+	padding: 6px 12px;
+	border-bottom: 1px solid oklch(0% 0 0 / 0.04);
+}
+
+.library-detail-table tr:hover td {
+	background: var(--bg-hover);
+}
+
+.library-detail-table code {
+	font-family: var(--font-mono);
+	font-size: 12px;
+}
+
+.library-detail-swatch {
+	display: inline-block;
+	width: 20px;
+	height: 20px;
+	border-radius: 4px;
+	vertical-align: middle;
+	margin-right: 8px;
+	border: 1px solid oklch(0% 0 0 / 0.08);
+}
+
 /* Responsive */
 @media (max-width: 1200px) {
 	.grid-3 {
@@ -622,6 +851,10 @@ button {
 	}
 
 	.create-controls {
+		grid-template-columns: 1fr;
+	}
+
+	.library-charts {
 		grid-template-columns: 1fr;
 	}
 }
