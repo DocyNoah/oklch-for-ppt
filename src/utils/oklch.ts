@@ -1,5 +1,7 @@
 /** OKLCH ↔ sRGB conversion utilities */
 
+const GAMUT_TOLERANCE = 0.001;
+
 export interface OklchColor {
 	l: number; // 0–1
 	c: number; // 0–0.4
@@ -60,14 +62,38 @@ function gammaDecode(c: number): number {
 	return c >= 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92;
 }
 
-export function oklchToRgb(color: OklchColor): RgbColor {
-	const lab = oklchToOklab(color.l, color.c, color.h);
+function convertToRgb(l: number, c: number, h: number): { r: number; g: number; b: number; inGamut: boolean } {
+	const lab = oklchToOklab(l, c, h);
 	const linear = oklabToLinearRgb(lab.L, lab.a, lab.b);
+	const encoded = [gammaEncode(linear.r), gammaEncode(linear.g), gammaEncode(linear.b)];
+	const inGamut = encoded.every((v) => v >= -GAMUT_TOLERANCE && v <= 1 + GAMUT_TOLERANCE);
 	return {
-		r: Math.round(Math.min(255, Math.max(0, gammaEncode(linear.r) * 255))),
-		g: Math.round(Math.min(255, Math.max(0, gammaEncode(linear.g) * 255))),
-		b: Math.round(Math.min(255, Math.max(0, gammaEncode(linear.b) * 255))),
+		r: Math.round(Math.min(255, Math.max(0, encoded[0] * 255))),
+		g: Math.round(Math.min(255, Math.max(0, encoded[1] * 255))),
+		b: Math.round(Math.min(255, Math.max(0, encoded[2] * 255))),
+		inGamut,
 	};
+}
+
+export function oklchToRgb(color: OklchColor): RgbColor {
+	const result = convertToRgb(color.l, color.c, color.h);
+	if (result.inGamut || color.c === 0) {
+		return { r: result.r, g: result.g, b: result.b };
+	}
+	// Binary search: reduce chroma to fit in sRGB gamut (keep L and H fixed)
+	let lo = 0;
+	let hi = color.c;
+	for (let i = 0; i < 20; i++) {
+		const mid = (lo + hi) / 2;
+		const attempt = convertToRgb(color.l, mid, color.h);
+		if (attempt.inGamut) {
+			lo = mid;
+		} else {
+			hi = mid;
+		}
+	}
+	const mapped = convertToRgb(color.l, lo, color.h);
+	return { r: mapped.r, g: mapped.g, b: mapped.b };
 }
 
 export function rgbToOklch(color: RgbColor): OklchColor {
@@ -76,6 +102,9 @@ export function rgbToOklch(color: RgbColor): OklchColor {
 	const lb = gammaDecode(color.b / 255);
 	const lab = linearRgbToOklab(lr, lg, lb);
 	const c = Math.sqrt(lab.a * lab.a + lab.b * lab.b);
+	if (c < 0.002) {
+		return { l: lab.L, c, h: 0 };
+	}
 	let h = (Math.atan2(lab.b, lab.a) * 180) / Math.PI;
 	if (h < 0) h += 360;
 	return { l: lab.L, c, h };
@@ -87,7 +116,11 @@ export function rgbToHex(color: RgbColor): string {
 }
 
 export function hexToRgb(hex: string): RgbColor | null {
-	const match = hex.replace("#", "").match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+	let raw = hex.replace("#", "");
+	if (/^[0-9a-f]{3}$/i.test(raw)) {
+		raw = raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2];
+	}
+	const match = raw.match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
 	if (!match) return null;
 	return {
 		r: Number.parseInt(match[1], 16),
@@ -114,7 +147,7 @@ export function isInGamut(color: OklchColor): boolean {
 	const lab = oklchToOklab(color.l, color.c, color.h);
 	const linear = oklabToLinearRgb(lab.L, lab.a, lab.b);
 	const encoded = [gammaEncode(linear.r), gammaEncode(linear.g), gammaEncode(linear.b)];
-	return encoded.every((v) => v >= -0.001 && v <= 1.001);
+	return encoded.every((v) => v >= -GAMUT_TOLERANCE && v <= 1 + GAMUT_TOLERANCE);
 }
 
 /** WCAG 2.x relative luminance */
@@ -145,4 +178,27 @@ export function generatePalette(
 		const c = Math.max(0, maxChroma * Math.max(0, chromaScale));
 		return { l, c: Math.min(c, maxChroma), h: hue };
 	});
+}
+
+/** Clamp/validate OKLCH values to valid ranges */
+export function validateOklch(color: OklchColor): OklchColor {
+	return {
+		l: Math.min(1, Math.max(0, color.l)),
+		c: Math.min(0.4, Math.max(0, color.c)),
+		h: ((color.h % 360) + 360) % 360,
+	};
+}
+
+/** Copy a hex color to clipboard with toast feedback */
+export function copyColorToClipboard(hex: string, toast: (msg: string) => void): void {
+	navigator.clipboard.writeText(hex).then(
+		() => toast(`Copied ${hex}`),
+		() => toast("Failed to copy"),
+	);
+}
+
+/** Check whether a contrast ratio meets WCAG 2.x thresholds */
+export function meetsWCAG(ratio: number, level: "AA" | "AAA", isLargeText = false): boolean {
+	if (level === "AA") return ratio >= (isLargeText ? 3 : 4.5);
+	return ratio >= (isLargeText ? 4.5 : 7);
 }

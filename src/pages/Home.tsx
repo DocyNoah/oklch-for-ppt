@@ -1,14 +1,7 @@
 import { Link } from "react-router";
 import { toast } from "../components/Toast";
 import { paletteCategories, themePresets } from "../data/palettes";
-import { oklchToHex, oklchToCss } from "../utils/oklch";
-import type { OklchColor } from "../utils/oklch";
-
-function copyColor(color: OklchColor) {
-	const hex = oklchToHex(color);
-	navigator.clipboard.writeText(hex);
-	toast(`Copied ${hex}`);
-}
+import { oklchToHex, oklchToCss, copyColorToClipboard } from "../utils/oklch";
 
 export default function Home() {
 	return (
@@ -41,10 +34,11 @@ export default function Home() {
 								{theme.colors.map((c) => {
 									const hex = oklchToHex(c.color);
 									return (
-										<div
+										<button
+											type="button"
 											key={c.role}
 											className="theme-color"
-											onClick={() => copyColor(c.color)}
+											onClick={() => copyColorToClipboard(oklchToHex(c.color), toast)}
 											title={`Click to copy ${hex}`}
 										>
 											<div
@@ -55,7 +49,7 @@ export default function Home() {
 												<div className="role">{c.role}</div>
 												<div className="hex">{hex}</div>
 											</div>
-										</div>
+										</button>
 									);
 								})}
 							</div>
@@ -84,7 +78,7 @@ export default function Home() {
 						{cat.palettes.map((palette) => (
 							<Link
 								key={palette.id}
-								to={`/oklch-for-ppt/palette/${palette.id}`}
+								to={`${import.meta.env.BASE_URL}palette/${palette.id}`}
 								style={{ textDecoration: "none", color: "inherit" }}
 							>
 								<div className="card palette-card">
@@ -94,14 +88,15 @@ export default function Home() {
 									</div>
 									<div className="palette-swatches">
 										{palette.shades.map((shade) => (
-											<div
+											<button
+												type="button"
 												key={shade.name}
 												className="swatch"
 												style={{ background: oklchToCss(shade.color) }}
 												onClick={(e) => {
 													e.preventDefault();
 													e.stopPropagation();
-													copyColor(shade.color);
+													copyColorToClipboard(oklchToHex(shade.color), toast);
 												}}
 											>
 												<span
@@ -117,7 +112,7 @@ export default function Home() {
 												>
 													{oklchToHex(shade.color)}
 												</span>
-											</div>
+											</button>
 										))}
 									</div>
 								</div>

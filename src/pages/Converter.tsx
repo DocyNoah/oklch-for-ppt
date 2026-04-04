@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "../components/Toast";
 import {
 	hexToOklch,
+	hexToRgb,
 	oklchToHex,
 	oklchToCss,
 	oklchToRgb,
@@ -11,21 +12,19 @@ import type { OklchColor } from "../utils/oklch";
 export default function Converter() {
 	const [hexInput, setHexInput] = useState("#4a6fa5");
 	const [oklchInput, setOklchInput] = useState({ l: 0.52, c: 0.1, h: 250 });
-	const [, setActivePanel] = useState<"hex" | "oklch">("hex");
 
 	const hexColor = hexToOklch(hexInput);
+	const hexValid = hexToRgb(hexInput) !== null;
 	const oklchHex = oklchToHex(oklchInput);
 	const oklchRgb = oklchToRgb(oklchInput);
 
 	function handleHexChange(value: string) {
 		setHexInput(value);
-		setActivePanel("hex");
 	}
 
 	function handleOklchChange(field: keyof OklchColor, value: number) {
 		const next = { ...oklchInput, [field]: value };
 		setOklchInput(next);
-		setActivePanel("oklch");
 	}
 
 	function copyValue(value: string) {
@@ -51,6 +50,11 @@ export default function Converter() {
 						onChange={(e) => handleHexChange(e.target.value)}
 						placeholder="#000000"
 					/>
+					{!hexValid && hexInput.length > 0 && (
+						<div style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 4 }}>
+							유효하지 않은 HEX 코드
+						</div>
+					)}
 					{hexColor && (
 						<>
 							<div

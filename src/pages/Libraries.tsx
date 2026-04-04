@@ -246,8 +246,16 @@ function LibraryView({ palette }: { palette: LibraryPalette }) {
 
 	useEffect(() => {
 		updateWidth();
-		window.addEventListener("resize", updateWidth);
-		return () => window.removeEventListener("resize", updateWidth);
+		let rafId = 0;
+		const handleResize = () => {
+			cancelAnimationFrame(rafId);
+			rafId = requestAnimationFrame(updateWidth);
+		};
+		window.addEventListener("resize", handleResize);
+		return () => {
+			window.removeEventListener("resize", handleResize);
+			cancelAnimationFrame(rafId);
+		};
 	}, [updateWidth]);
 
 	const hue = palette.hues[selectedHue];
@@ -256,8 +264,10 @@ function LibraryView({ palette }: { palette: LibraryPalette }) {
 	const overviewChartW = Math.min(chartWidth, 400);
 
 	function copyHex(hex: string) {
-		navigator.clipboard.writeText(hex);
-		toast(`Copied ${hex}`);
+		navigator.clipboard.writeText(hex).then(
+			() => toast(`Copied ${hex}`),
+			() => toast("Failed to copy"),
+		);
 	}
 
 	return (
@@ -277,14 +287,16 @@ function LibraryView({ palette }: { palette: LibraryPalette }) {
 					{/* Hue rows */}
 					{palette.hues.map((h, hi) => (
 						<Fragment key={h.name}>
-							<div
+							<button
+								type="button"
 								className={`library-grid-hue ${hi === selectedHue ? "selected" : ""}`}
 								onClick={() => setSelectedHue(hi)}
 							>
 								{h.name}
-							</div>
+							</button>
 							{h.colors.map((hex, ci) => (
-								<div
+								<button
+									type="button"
 									key={`${h.name}-${ci}`}
 									className={`library-grid-cell ${hi === selectedHue ? "selected-row" : ""}`}
 									style={{ background: hex }}
@@ -296,7 +308,7 @@ function LibraryView({ palette }: { palette: LibraryPalette }) {
 									}}>
 										{hex}
 									</span>
-								</div>
+								</button>
 							))}
 						</Fragment>
 					))}
@@ -364,11 +376,17 @@ function LibraryView({ palette }: { palette: LibraryPalette }) {
 							{hue.colors.map((hex, i) => {
 								const c = colors[i];
 								return (
-									<tr key={i} onClick={() => copyHex(hex)} style={{ cursor: "pointer" }}>
+									<tr key={i}>
 										<td>{palette.tones[i]}</td>
 										<td>
 											<span className="library-detail-swatch" style={{ background: hex }} />
-											<code>{hex}</code>
+											<button
+												type="button"
+												className="btn-copy-row"
+												onClick={() => copyHex(hex)}
+											>
+												<code>{hex}</code>
+											</button>
 										</td>
 										<td><code>{(c.l * 100).toFixed(1)}%</code></td>
 										<td><code>{c.c.toFixed(3)}</code></td>

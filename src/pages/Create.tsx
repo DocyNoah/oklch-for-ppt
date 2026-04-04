@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { toast } from "../components/Toast";
 import {
 	generatePalette,
@@ -6,26 +6,27 @@ import {
 	oklchToCss,
 	contrastRatio,
 	oklchToRgb,
+	copyColorToClipboard,
 } from "../utils/oklch";
-import type { OklchColor } from "../utils/oklch";
 
 export default function Create() {
 	const [hue, setHue] = useState(250);
 	const [maxChroma, setMaxChroma] = useState(0.13);
 	const [steps, setSteps] = useState(10);
 
-	const lightnessSteps = Array.from({ length: steps }, (_, i) => {
-		const t = i / (steps - 1);
-		return Math.round(95 - t * 80);
-	});
+	const lightnessSteps = useMemo(
+		() =>
+			Array.from({ length: steps }, (_, i) => {
+				const t = i / (steps - 1);
+				return Math.round(95 - t * 80);
+			}),
+		[steps],
+	);
 
-	const palette = generatePalette(hue, lightnessSteps, maxChroma);
-
-	function copyColor(color: OklchColor) {
-		const hex = oklchToHex(color);
-		navigator.clipboard.writeText(hex);
-		toast(`Copied ${hex}`);
-	}
+	const palette = useMemo(
+		() => generatePalette(hue, lightnessSteps, maxChroma),
+		[hue, lightnessSteps, maxChroma],
+	);
 
 	function copyAllAsCSS() {
 		const css = palette
@@ -137,10 +138,11 @@ export default function Create() {
 					const cr = contrastRatio(rgb, white);
 					const level = cr >= 7 ? "aaa" : cr >= 4.5 ? "aa" : "fail";
 					return (
-						<div
+						<button
+							type="button"
 							key={lightnessSteps[i]}
 							className="palette-detail-swatch"
-							onClick={() => copyColor(color)}
+							onClick={() => copyColorToClipboard(hex, toast)}
 							title={`Click to copy ${hex}`}
 						>
 							<div
@@ -155,7 +157,7 @@ export default function Create() {
 									{cr.toFixed(1)}:1
 								</span>
 							</div>
-						</div>
+						</button>
 					);
 				})}
 			</div>

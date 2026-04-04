@@ -1,8 +1,10 @@
 import { NavLink, Outlet } from "react-router";
 
+const base = import.meta.env.BASE_URL;
+
 const navItems = [
 	{
-		to: "/oklch-for-ppt/",
+		to: base,
 		label: "PPT Palettes",
 		icon: (
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -14,7 +16,7 @@ const navItems = [
 		),
 	},
 	{
-		to: "/oklch-for-ppt/create",
+		to: `${base}create`,
 		label: "Create",
 		icon: (
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -24,7 +26,7 @@ const navItems = [
 		),
 	},
 	{
-		to: "/oklch-for-ppt/converter",
+		to: `${base}converter`,
 		label: "Converter",
 		icon: (
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -33,7 +35,7 @@ const navItems = [
 		),
 	},
 	{
-		to: "/oklch-for-ppt/libraries",
+		to: `${base}libraries`,
 		label: "Libraries",
 		icon: (
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -42,7 +44,7 @@ const navItems = [
 		),
 	},
 	{
-		to: "/oklch-for-ppt/contrast",
+		to: `${base}contrast`,
 		label: "Contrast Check",
 		icon: (
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -56,14 +58,14 @@ const navItems = [
 export default function Layout() {
 	return (
 		<div className="app">
-			<aside className="sidebar">
+			<aside className="sidebar" aria-label="메인 내비게이션">
 				<div className="sidebar-logo">
 					<h1>
 						OKLCH <span>for PPT</span>
 					</h1>
 					<p>PPT-ready color palettes</p>
 				</div>
-				<nav>
+				<nav aria-label="사이트 메뉴">
 					{navItems.map((item) => (
 						<NavLink key={item.to} to={item.to} end={item.to.endsWith("/")}>
 							{item.icon}

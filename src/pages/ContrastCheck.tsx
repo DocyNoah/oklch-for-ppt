@@ -8,6 +8,8 @@ import {
 } from "../utils/oklch";
 
 export default function ContrastCheck() {
+	const [fgText, setFgText] = useState("#2b4570");
+	const [bgText, setBgText] = useState("#ffffff");
 	const [fgHex, setFgHex] = useState("#2b4570");
 	const [bgHex, setBgHex] = useState("#ffffff");
 
@@ -15,6 +17,16 @@ export default function ContrastCheck() {
 	const bgRgb = hexToRgb(bgHex);
 	const fgOklch = hexToOklch(fgHex);
 	const bgOklch = hexToOklch(bgHex);
+
+	function handleFgTextChange(value: string) {
+		setFgText(value);
+		if (hexToRgb(value)) setFgHex(value);
+	}
+
+	function handleBgTextChange(value: string) {
+		setBgText(value);
+		if (hexToRgb(value)) setBgHex(value);
+	}
 
 	const ratio = fgRgb && bgRgb ? contrastRatio(fgRgb, bgRgb) : null;
 	const levelAA = ratio !== null && ratio >= 4.5;
@@ -35,7 +47,10 @@ export default function ContrastCheck() {
 						<input
 							type="color"
 							value={fgHex}
-							onChange={(e) => setFgHex(e.target.value)}
+							onChange={(e) => {
+								setFgHex(e.target.value);
+								setFgText(e.target.value);
+							}}
 							style={{
 								width: 40,
 								height: 40,
@@ -47,8 +62,8 @@ export default function ContrastCheck() {
 						<input
 							type="text"
 							className="converter-input"
-							value={fgHex}
-							onChange={(e) => setFgHex(e.target.value)}
+							value={fgText}
+							onChange={(e) => handleFgTextChange(e.target.value)}
 						/>
 					</div>
 					{fgOklch && (
@@ -62,8 +77,7 @@ export default function ContrastCheck() {
 									className="value"
 									style={{ cursor: "pointer" }}
 									onClick={() => {
-										navigator.clipboard.writeText(oklchToCss(fgOklch));
-										toast(`Copied ${oklchToCss(fgOklch)}`);
+										navigator.clipboard.writeText(oklchToCss(fgOklch)).catch(() => toast("Failed to copy"));
 									}}
 								>
 									{oklchToCss(fgOklch)}
@@ -79,7 +93,10 @@ export default function ContrastCheck() {
 						<input
 							type="color"
 							value={bgHex}
-							onChange={(e) => setBgHex(e.target.value)}
+							onChange={(e) => {
+								setBgHex(e.target.value);
+								setBgText(e.target.value);
+							}}
 							style={{
 								width: 40,
 								height: 40,
@@ -91,8 +108,8 @@ export default function ContrastCheck() {
 						<input
 							type="text"
 							className="converter-input"
-							value={bgHex}
-							onChange={(e) => setBgHex(e.target.value)}
+							value={bgText}
+							onChange={(e) => handleBgTextChange(e.target.value)}
 						/>
 					</div>
 					{bgOklch && (
@@ -106,8 +123,7 @@ export default function ContrastCheck() {
 									className="value"
 									style={{ cursor: "pointer" }}
 									onClick={() => {
-										navigator.clipboard.writeText(oklchToCss(bgOklch));
-										toast(`Copied ${oklchToCss(bgOklch)}`);
+										navigator.clipboard.writeText(oklchToCss(bgOklch)).catch(() => toast("Failed to copy"));
 									}}
 								>
 									{oklchToCss(bgOklch)}
@@ -217,6 +233,8 @@ export default function ContrastCheck() {
 					onClick={() => {
 						setFgHex(bgHex);
 						setBgHex(fgHex);
+						setFgText(bgHex);
+						setBgText(fgHex);
 					}}
 				>
 					Swap Colors

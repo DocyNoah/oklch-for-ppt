@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <title>OKLCH for PPT</title>
   <script>
-    // GitHub Pages SPA redirect
+    // GitHub Pages SPA redirect — store full URL and redirect to index
+    sessionStorage.redirect = location.href;
     var pathSegmentsToKeep = 1;
     var l = window.location;
     l.replace(

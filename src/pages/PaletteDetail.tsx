@@ -6,6 +6,7 @@ import {
 	oklchToHex,
 	oklchToRgb,
 	oklchToCss,
+	copyColorToClipboard,
 } from "../utils/oklch";
 import type { OklchColor } from "../utils/oklch";
 
@@ -34,7 +35,7 @@ export default function PaletteDetail() {
 	if (!palette) {
 		return (
 			<div>
-				<Link to="/oklch-for-ppt/" className="back-link">
+				<Link to={import.meta.env.BASE_URL} className="back-link">
 					&larr; Back to palettes
 				</Link>
 				<h2>Palette not found</h2>
@@ -43,9 +44,7 @@ export default function PaletteDetail() {
 	}
 
 	const copyColor = (color: OklchColor) => {
-		const hex = oklchToHex(color);
-		navigator.clipboard.writeText(hex);
-		toast(`Copied ${hex}`);
+		copyColorToClipboard(oklchToHex(color), toast);
 	};
 
 	const copyAllAsCSS = () => {
@@ -61,7 +60,7 @@ export default function PaletteDetail() {
 
 	return (
 		<>
-			<Link to="/oklch-for-ppt/" className="back-link">
+			<Link to={import.meta.env.BASE_URL} className="back-link">
 				&larr; Back to palettes
 			</Link>
 
@@ -92,7 +91,8 @@ export default function PaletteDetail() {
 					const hex = oklchToHex(shade.color);
 					const contrast = getContrastLevel(shade.color);
 					return (
-						<div
+						<button
+							type="button"
 							key={shade.name}
 							className="palette-detail-swatch"
 							onClick={() => copyColor(shade.color)}
@@ -119,7 +119,7 @@ export default function PaletteDetail() {
 									</span>
 								</div>
 							</div>
-						</div>
+						</button>
 					);
 				})}
 			</div>
